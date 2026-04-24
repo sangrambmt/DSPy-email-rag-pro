@@ -8,3 +8,11 @@ tiktoken==0.8.0
 watchdog==6.0.0
 imapclient==3.0.0
 pyzmail36==1.0.5
+sentence-transformers
+rank-bm25
+dspy-ai
+python-dotenv
+pypdf
+python-docx
+python-pptx
+redis

@@ -1,0 +1,34 @@
+{"question": "What is the annual pricing?", "expected": "50000", "type": "lookup"}
+{"question": "What discount is offered?", "expected": "20%", "type": "lookup"}
+{"question": "What are the payment terms?", "expected": "30-day", "type": "lookup"}
+{"question": "What is the go-live date?", "expected": "Feb 15, 2025", "type": "lookup"}
+{"question": "What issue was escalated?", "expected": "SSO failing", "type": "lookup"}
+{"question": "What was the root cause of the issue?", "expected": "Certificate mismatch", "type": "lookup"}
+
+{"question": "What is the pricing and discount together?", "expected": "50000 20%", "type": "multi"}
+{"question": "What are the payment terms and go-live date?", "expected": "30-day Feb 15, 2025", "type": "multi"}
+{"question": "What issue occurred and what was its priority?", "expected": "SSO failing HIGH", "type": "multi"}
+
+{"question": "Which document mentions pricing?", "expected": "pricing", "type": "reasoning"}
+{"question": "Which file contains the contract details?", "expected": "contract", "type": "reasoning"}
+{"question": "Which document describes an issue?", "expected": "issue", "type": "reasoning"}
+
+{"question": "Summarize the contract details", "expected": "payment terms go-live", "type": "reasoning"}
+{"question": "Summarize the pricing information", "expected": "50000 discount", "type": "reasoning"}
+
+{"question": "What happened after the issue was resolved?", "expected": "fixed", "type": "reasoning"}
+{"question": "What was the cause of the SSO issue?", "expected": "Certificate mismatch", "type": "reasoning"}
+
+{"question": "Is there any refund policy mentioned?", "expected": "I don't know based on the documents", "type": "negative"}
+{"question": "What is the cancellation policy?", "expected": "I don't know based on the documents", "type": "negative"}
+{"question": "What is the customer support SLA?", "expected": "I don't know based on the documents", "type": "negative"}
+
+{"question": "Who is the CEO mentioned in the documents?", "expected": "I don't know based on the documents", "type": "negative"}
+{"question": "What is the company headquarters location?", "expected": "I don't know based on the documents", "type": "negative"}
+
+{"question": "What is the issue and how was it resolved?", "expected": "SSO failing Certificate mismatch", "type": "multi"}
+{"question": "What details are included in the contract file?", "expected": "payment terms go-live", "type": "reasoning"}
+{"question": "What information is present in the resolved document?", "expected": "root cause fixed", "type": "reasoning"}
+
+{"question": "What is the annual pricing in dollars?", "expected": "50000", "type": "lookup"}
+{"question": "What is the discount percentage?", "expected": "20%", "type": "lookup"}

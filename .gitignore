@@ -1,12 +1,53 @@
+# Environment
 .env
-pycache/
+.env.local
+
+# Python
+__pycache__/
 *.pyc
-data/emails/
-data/index/
-.chroma/
+*.pyo
+*.pyd
+
+# Virtual env
 .venv/
 venv/
-.env.local
+
+# Data (runtime generated)
+data/emails/
+data/index/
+
+# Vector DB
+.chroma/
+chroma_db/
+vector_store/
+
+# Redis / cache
+data/index/cache/
+
+# Logs
+logs/
+*.log
+
+# OS
 .DS_Store
+Thumbs.db
+
+# IDE
 .idea/
 .vscode/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Build
+dist/
+build/
+*.egg-info/
+
+# DSPy / evaluation artifacts
+eval/results/
+*.jsonl.tmp
+
+# Temporary files
+*.tmp
+*.bak

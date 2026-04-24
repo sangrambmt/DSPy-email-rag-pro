@@ -8,3 +8,8 @@ python test\test_edge_cases.py
 
 # Run all tests
 python test\run_all_tests.py
+
+## DSPy Evaluation
+python test\test_dspy_pipeline.py
+python eval\run_eval.py
+python eval\compare_rag_vs_dspy.py

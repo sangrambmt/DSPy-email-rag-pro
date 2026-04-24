@@ -1,216 +1,287 @@
-# Email Knowledge Intelligence System (RAG)
+# DSPy Email RAG Pro
 
-A local Retrieval Augmented Generation system.
-Documents and email attachments placed in a folder are automatically extracted, chunked, embedded and indexed.
-You can query them through a FastAPI API. Answers are grounded in retrieved content and include source files.
+A production-oriented Retrieval Augmented Generation system for emails and documents.
+
+Documents placed in a folder are automatically:
+
+* extracted
+* chunked with metadata
+* embedded
+* indexed
+
+Queries are answered using:
+
+* hybrid retrieval (vector + keyword)
+* reranking
+* strict grounded prompting
+* optional DSPy reasoning layer
 
 ---
 
-## Project Structure
+# What Makes This Different
 
-email-rag-pro/
+This is not a basic RAG implementation.
+
+The system includes:
+
+* Hybrid search (vector + BM25)
+* Cross-encoder reranking
+* Metadata-aware retrieval
+* Query rewriting
+* DSPy-based reasoning layer
+* Async FastAPI backend
+* Redis caching for low latency
+* Freshness handling (auto re-index)
+* Evaluation-ready structure
+
+---
+
+# Project Structure
+
+```text
+DSPy-email-rag-pro/
+
 ├── app/
-│   ├── __init__.py
-│   ├── main.py           # FastAPI application
-│   ├── config.py         # Environment configuration
-│   ├── embed.py          # Vector DB setup
-│   ├── retrieve.py       # Retrieval logic
-│   ├── prompt.py         # Prompt engineering
-│   ├── llm.py            # LLM client
-│   ├── chunk.py          # Text chunking
-│   ├── schemas.py        # API models
-│   └── extractors.py     # Multi-format text extraction
+│   ├── main.py
+│   ├── config.py
+│   ├── embed.py
+│   ├── retrieve.py
+│   ├── prompt.py
+│   ├── llm.py
+│   ├── chunk.py
+│   ├── schemas.py
+│   └── extractors.py
+│
+├── dspy_rag/
+│   ├── config.py
+│   ├── signatures.py
+│   ├── modules.py
+│   ├── pipeline.py
+│   ├── retriever_adapter.py
+│   ├── evaluator.py
+│   └── examples.py
+│
 ├── data/
-│   ├── emails/           # Document storage (auto-created)
-│   └── index/            # Vector DB + state (auto-created)
+│   ├── emails/
+│   └── index/
+│
+├── logs/
 ├── test/
-│   ├── test_api.py
-│   ├── test_full_pipeline.py
-│   ├── test_document_formats.py
-│   ├── test_chunking.py
-│   ├── test_edge_cases.py
-│   ├── load_sample_data.py
-│   └── run_all_tests.py
-├── fetch_email.py        # IMAP email fetcher
-├── watcher.py            # File watcher and indexer
-├── requirements.txt      # Python dependencies
-├── .env.example          # Environment template
-└── README.md             # This file
+├── fetch_email.py
+├── watcher.py
+├── requirements.txt
+├── .env.example
+└── README.md
+```
 
 ---
 
-## Environment Configuration
+# Setup
 
-Create a file named `.env` in the project root by copying `.env.example` and filling the values.
+## 1. Clone repository
 
-The following settings are supported.
+```bash
+git clone https://github.com/your-username/DSPy-email-rag-pro.git
+cd DSPy-email-rag-pro
+```
 
-OpenAI and models:
+## 2. Create virtual environment
 
-OPENAI_API_KEY=sk-xxxxxxxxxxxxxxxx
-EMBEDDING_MODEL=text-embedding-3-large
-LLM_MODEL=gpt-4o-mini
+```bash
+python -m venv venv
+```
 
-Email IMAP settings (optional, only needed if you use email fetching):
+**Windows**
 
-IMAP_HOST=imap.gmail.com
-IMAP_USER=[your-email@gmail.com](mailto:your-email@gmail.com)
-IMAP_PASSWORD=your-app-password
-IMAP_FOLDER=INBOX
+```bash
+venv\Scripts\activate
+```
 
-If you do not want to fetch emails, you can leave the IMAP fields empty and just copy files manually into the folder.
+**Mac/Linux**
 
----
+```bash
+source venv/bin/activate
+```
 
-## How to Run the System (Step by Step)
+## 3. Install dependencies
 
-### 1. Open the Project Folder
+```bash
+python -m pip install -r requirements.txt
+```
 
-Open the folder named `email-rag-pro`.
-This folder contains `watcher.py`, the `app` directory, `requirements.txt` and `.env.example`.
+## 4. Start Redis
 
----
+```bash
+redis-server
+```
 
-### 2. Install Dependencies
+## 5. Configure environment
 
-1. Open a terminal or PowerShell inside the `email-rag-pro` folder.
-2. Install the required Python packages by running:
-   python -m pip install -r requirements.txt
-3. Wait until the installation completes.
+Create `.env` file:
 
----
-
-### 3. Configure Environment Variables
-
-1. Copy `.env.example` and rename it to `.env`.
-2. Open `.env` in a text editor.
-3. Set at least the following:
-
-OPENAI_API_KEY=sk-xxxxxxxxxxxxxxxx
-
-You may also change the models if needed:
+```
+OPENAI_API_KEY=sk-xxxx
 
 EMBEDDING_MODEL=text-embedding-3-large
 LLM_MODEL=gpt-4o-mini
 
-If you want to fetch emails, also set:
+RETRIEVAL_TOP_K=8
+RERANK_TOP_K=3
 
-IMAP_HOST=imap.gmail.com
-IMAP_USER=[your-email@gmail.com]
-IMAP_PASSWORD=your-app-password
-IMAP_FOLDER=INBOX
-
-4. Save the file.
+CACHE_ENABLED=true
+```
 
 ---
 
-### 4. Start the Folder Watcher (Indexer)
+# Run System
 
-1. Open a terminal in the `email-rag-pro` folder.
-2. Run:
-   python watcher.py
-3. Keep this terminal open.
+## 1. Start indexer
 
-This process will:
+```bash
+python watcher.py
+```
 
-* Create the folder `data/emails/` if it does not exist
-* Watch this folder for new files
-* Automatically index any new document added to this folder
+## 2. Start API
 
----
+```bash
+uvicorn app.main:app --reload
+```
 
-### 5. Start the API Server
+## 3. Ask questions
 
-1. Open a second terminal in the same `email-rag-pro` folder.
-2. Run:
-   uvicorn app.main:app --reload
-3. The API will be available at:
-   [http://127.0.0.1:8000](http://127.0.0.1:8000)
+Open:
 
----
+```
+http://127.0.0.1:8000/docs
+```
 
-### 6. Add Documents to the Folder
+Example queries:
 
-1. Copy any document into:
-   data/emails/
-
-2. Supported formats:
-
-* .txt
-* .pdf
-* .docx
-* .pptx
-
-3. As soon as a file is copied:
-
-* The watcher detects it
-* Text is extracted
-* The text is chunked
-* Chunks are embedded
-* Embeddings are stored in the vector database
-
-You will see a confirmation message in the watcher terminal.
+```
+What is the pricing?
+What is the deadline?
+What issue was escalated?
+```
 
 ---
 
-### 7. Optional: Fetch Emails
+# Supported File Types
 
-If you configured IMAP settings in `.env`:
+| File Type    | Extension | Extraction  |
+| ------------ | --------- | ----------- |
+| Text         | .txt      | Native      |
+| PDF          | .pdf      | pypdf       |
+| Word         | .docx     | python-docx |
+| PPT          | .pptx     | python-pptx |
+| PPT (legacy) | .ppt      | Limited     |
 
-1. Open a terminal in the project root.
-2. Run:
-   python fetch_email.py
-3. Emails will be saved into `data/emails/` and indexed automatically by the watcher.
+Place files in:
 
----
-
-### 8. Ask Questions
-
-1. Open this URL in your browser:
-   [http://127.0.0.1:8000/docs]
-
-2. Select POST /ask and click Try it out.
-
-3. Enter a question, for example:
-   What does the contract say about pricing?
-
-4. Set top_k to a number like 5.
-
-5. Click Execute.
-
-The response will include:
-
-* The generated answer
-* The source files used
+```
+data/emails/
+```
 
 ---
 
-### 9. Stop the System
+# DSPy Mode
 
-* Go to both terminals.
-* Press Ctrl + C in each terminal to stop:
-
-  * The folder watcher
-  * The API server
+```bash
+python -m dspy_rag.examples
+```
 
 ---
 
-## End to End Flow (From Email or File to Answer)
+# End-to-End Flow
 
-1. An email is fetched or a file is copied into `data/emails/`.
-2. `watcher.py` detects the new file.
-3. The system extracts text using `extractors.py`.
-4. The text is split into overlapping chunks using `chunk.py`.
-5. Each chunk is converted into an embedding using the configured embedding model.
-6. Embeddings are stored in the persistent vector database under `data/index/`.
-7. A user sends a question to the `/ask` API.
-8. The question is embedded using the same embedding model.
-9. The system retrieves the most relevant chunks from the vector database.
-10. A prompt is built using only these chunks.
-11. The language model generates an answer from this context using the configured LLM.
-12. The API returns the answer along with the source file names.
+```
+Document → Extract → Chunk → Embed → Store
 
+Query
+→ Rewrite
+→ Hybrid Search
+→ Rerank
+→ DSPy / Prompt
+→ LLM
 
+Output → Answer + Sources
+```
 
+---
 
+# Features
 
+## Retrieval
+
+* Vector search
+* BM25 search
+* Hybrid ranking
+* Reranking
+
+## Generation
+
+* OpenAI LLM
+* Strict grounding
+* Citation control
+
+## Data
+
+* Metadata chunks
+* Filtering
+* Auto refresh
+
+## Performance
+
+* Async API
+* Redis cache
+
+## Observability
+
+* Logs
+* Latency tracking
+
+---
+
+# Testing
+
+```bash
+python test/run_all_tests.py
+```
+
+---
+
+# Optional Email Ingestion
+
+```bash
+python fetch_email.py
+```
+
+---
+
+# Design Principles
+
+* No hallucination
+* Context-first answers
+* Safe fallback: "I don't know based on the documents"
+* Modular architecture
+
+---
+
+# Summary
+
+| Layer     | Status     |
+| --------- | ---------- |
+| Retrieval | Advanced   |
+| Reranking | Enabled    |
+| Hybrid    | Enabled    |
+| DSPy      | Integrated |
+| Async     | Enabled    |
+| Cache     | Enabled    |
+
+---
+
+# Future Improvements
+
+* UI (Streamlit / Web)
+* Evaluation tools
+* Deployment
+* Multi-tenant system
